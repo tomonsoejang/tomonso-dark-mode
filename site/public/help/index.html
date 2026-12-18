@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Help · Tomonso Dark Mode</title>
+    <meta name="description" content="How to install and use Tomonso Dark Mode in Safari.">
+    <meta name="color-scheme" content="dark light">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <header class="site">
+        <a class="brand" href="/"><img src="/icon.png" alt="">Tomonso Dark Mode</a>
+        <nav>
+            <a href="/help/" aria-current="page">Help</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Help</h1>
+        <h2 id="install">Install</h2>
+        <p>You need a Mac with Xcode, Node.js, and an "Apple Development" signing certificate
+            (create one in Xcode → Settings → Accounts with a free Apple ID). Then:</p>
+        <ol>
+            <li>Download the <a href="https://github.com/tomonsoejang/tomonso-dark-mode">source code</a>.</li>
+            <li>Copy <code>config/local.env.example</code> to <code>config/local.env</code> and fill in your team ID and a bundle ID.</li>
+            <li>Run <code>scripts/build.sh --install</code>. This builds the app and puts it in your Applications folder.</li>
+        </ol>
+        <h2 id="turn-on">Turn it on in Safari</h2>
+        <ol>
+            <li>Open Safari → Settings → Extensions and tick <strong>Tomonso Dark Mode</strong>.</li>
+            <li>Select it and click <strong>Always Allow on Every Website</strong>. It can only darken sites you allow.</li>
+        </ol>
+        <h2 id="use">Use it</h2>
+        <p>Click the moon in Safari's toolbar to turn the extension on or off, switch it off for the current
+            site, or change brightness, contrast, sepia and fonts. More options, such as schedules and the site list,
+            are under <strong>All settings</strong>.</p>
+        <p>Keyboard shortcuts: <code>⌥⇧D</code> turns the extension on or off, and <code>⌥⇧A</code> turns it off or
+            on for the current site. You can change them in Safari → Settings → Extensions.</p>
+        <h2 id="troubleshooting">Troubleshooting</h2>
+        <ul>
+            <li><strong>It isn't in Safari's Extensions list.</strong> Quit Safari completely (⌘Q) and open it again.
+                If it's still missing, turn on Safari → Settings → Advanced → "Show features for web developers",
+                then turn on <strong>Allow unsigned extensions</strong> in the Developer settings.</li>
+            <li><strong>A website looks wrong.</strong> Turn the extension off for that site from the toolbar button,
+                or try a different theme mode in the extension's settings.</li>
+            <li><strong>Nothing changes on a page.</strong> Check that the extension is allowed on that website
+                (Safari → Settings → Extensions → Tomonso Dark Mode → <strong>Edit Websites…</strong>).</li>
+        </ul>
+        <h2 id="developer-tools">Developer tools</h2>
+        <p>The developer tools let you edit the fixes the extension uses for individual websites: the
+            <strong>Dynamic Theme Editor</strong>, the <strong>Inversion Fix Editor</strong> and the
+            <strong>Static Theme Editor</strong>. Changes are saved on your Mac only, and <strong>Reset changes</strong>
+            restores the built-in fixes. They're meant for people comfortable with CSS selectors.</p>
+    </main>
+    <footer class="site">
+        <nav>
+            <a href="/help/">Help</a>
+            <a href="/privacy/">Privacy Policy</a>
+            <a href="/terms/">Terms of Use</a>
+            <a href="https://github.com/tomonsoejang/tomonso-dark-mode">Source code</a>
+        </nav>
+        <p>Tomonso Dark Mode is free and open source.</p>
+    </footer>
+</body>
+</html>

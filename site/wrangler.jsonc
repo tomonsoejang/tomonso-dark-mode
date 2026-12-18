@@ -1,0 +1,14 @@
+{
+  // Static website for Tomonso Dark Mode. Assets only: there is no Worker script.
+  // Deployed by Workers Builds on every push to main (root directory: site).
+  "name": "tomonso-dark-mode-site",
+  "compatibility_date": "2026-12-18",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "darkmode.tomonso.com", "custom_domain": true }
+  ]
+}

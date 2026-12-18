@@ -5,3 +5,5 @@
 # Your Apple team ID and bundle ID: never commit
 /config/local.env
 .DS_Store
+# Wrangler local state
+.wrangler/

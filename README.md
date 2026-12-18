@@ -10,6 +10,8 @@ A Safari extension for macOS that gives every website a dark theme.
 | `scripts/build.sh` | Builds the extension, wraps it in a macOS app with Apple's `safari-web-extension-converter`, and signs it. |
 | `scripts/generate-icons.swift` | Draws the app and toolbar icons. |
 | `tests/test-lib.sh` | Tests for the build helpers. |
+| `site/` | The website, darkmode.tomonso.com: static files in `site/public`, served by a Cloudflare Worker (`site/wrangler.jsonc`). |
+| `tests/test-site.sh` | Checks the website: no broken links, and every page the extension links to exists. |
 
 ## Requirements
 
@@ -35,8 +37,21 @@ Settings → Extensions → tick **Tomonso Dark Mode**, and allow it on all webs
 
 ```sh
 tests/test-lib.sh                       # build helpers
+tests/test-site.sh                      # website
 (cd extension && npm test && npm run lint)  # extension
 ```
+
+## Website
+
+`site/public` holds plain HTML and CSS; there is no build step. To preview it locally:
+
+```sh
+cd site && npx wrangler dev
+```
+
+It deploys automatically: Cloudflare Workers Builds is connected to this repository and runs
+`npx wrangler deploy` in `site/` on every push to `main`. The Worker name in the Cloudflare dashboard
+must match `name` in `site/wrangler.jsonc` (`tomonso-dark-mode-site`).
 
 ## Updating the extension engine
 

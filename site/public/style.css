@@ -1,0 +1,178 @@
+:root {
+    --background: #11132a;
+    --surface: #1b1f3f;
+    --text: #e8eaf7;
+    --muted: #a6abd0;
+    --accent: #f5d76e;
+    --link: #a9b1ff;
+    --border: #2c3160;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        --background: #f7f8ff;
+        --surface: #ffffff;
+        --text: #1b1f3f;
+        --muted: #4f557e;
+        --accent: #4b55c9;
+        --link: #3a44b8;
+        --border: #dde0f5;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--background);
+    color: var(--text);
+    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+}
+
+a {
+    color: var(--link);
+}
+
+header.site,
+main,
+footer.site {
+    margin: 0 auto;
+    max-width: 46rem;
+    padding: 0 1.5rem;
+}
+
+header.site {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    padding-top: 1.5rem;
+}
+
+header.site a.brand {
+    align-items: center;
+    color: var(--text);
+    display: flex;
+    font-weight: 700;
+    gap: 0.6rem;
+    text-decoration: none;
+}
+
+header.site img {
+    border-radius: 6px;
+    height: 32px;
+    width: 32px;
+}
+
+header.site nav {
+    display: flex;
+    gap: 1rem;
+    margin-left: auto;
+}
+
+header.site nav a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+header.site nav a:hover,
+header.site nav a[aria-current="page"] {
+    color: var(--text);
+}
+
+.hero {
+    padding: 4rem 0 2rem;
+    text-align: center;
+}
+
+.hero img {
+    border-radius: 28px;
+    height: 128px;
+    width: 128px;
+}
+
+.hero h1 {
+    font-size: 2.6rem;
+    line-height: 1.15;
+    margin: 1.5rem 0 0.75rem;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 1.2rem;
+    margin: 0 auto;
+    max-width: 32rem;
+}
+
+.features {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 2.5rem 0;
+}
+
+@media (max-width: 600px) {
+    .features {
+        grid-template-columns: 1fr;
+    }
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+}
+
+.card h3 {
+    color: var(--accent);
+    font-size: 1.05rem;
+    margin: 0 0 0.4rem;
+}
+
+.card p {
+    color: var(--muted);
+    margin: 0;
+}
+
+h1 {
+    font-size: 2rem;
+    margin: 2.5rem 0 0.5rem;
+}
+
+h2 {
+    border-top: 1px solid var(--border);
+    font-size: 1.35rem;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+}
+
+.updated {
+    color: var(--muted);
+    margin-top: 0;
+}
+
+code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+}
+
+footer.site {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4rem;
+    padding-bottom: 2.5rem;
+    padding-top: 1.5rem;
+}
+
+footer.site nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-bottom: 0.75rem;
+}
