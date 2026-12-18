@@ -1,6 +1,6 @@
 import {canInjectScript, keepListeningToEvents} from '../background/utils/extension-api';
 import type {ColorScheme, DebugMessageBGtoCS, DebugMessageBGtoUI, DebugMessageCStoBG, ExtensionData, News, UserSettings} from '../definitions';
-import {getHelpURL, UNINSTALL_URL} from '../utils/links';
+import {getHelpURL} from '../utils/links';
 import {emulateColorScheme, isSystemDarkModeEnabled} from '../utils/media-query';
 import {DebugMessageTypeBGtoCS, DebugMessageTypeBGtoUI, DebugMessageTypeCStoBG} from '../utils/message';
 import {isFirefox} from '../utils/platform';
@@ -52,10 +52,7 @@ type TestMessage = {
 // Start extension
 const extension = Extension.start();
 
-const welcome = `  /''''\\
- (0)==(0)
-/__||||__\\
-Welcome to Dark Reader!`;
+const welcome = 'Welcome to Tomonso Dark Mode!';
 console.log(welcome);
 
 declare const __DEBUG__: boolean;
@@ -132,8 +129,6 @@ if (__WATCH__) {
             chrome.tabs.create({url: getHelpURL()});
         }
     });
-
-    chrome.runtime.setUninstallURL(UNINSTALL_URL);
 }
 
 if (__TEST__) {

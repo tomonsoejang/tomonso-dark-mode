@@ -1,4 +1,5 @@
 import {canInjectScript} from '../background/utils/extension-api';
+import {HOMEPAGE_URL} from '../utils/links';
 import type {MessageBGtoCS, MessageCStoBG, MessageUItoBG} from '../definitions';
 import {MessageTypeCStoBG, MessageTypeBGtoCS, MessageTypeUItoBG} from '../utils/message';
 import {isFirefox} from '../utils/platform';
@@ -296,7 +297,7 @@ export default class TabManager {
             if (themeMessageTypes.includes(message.type)) {
                 IconManager.setIcon({tabId, isActive: true, colorScheme: message.data?.theme?.mode ? 'dark' : 'light'});
             } else if (message.type === MessageTypeBGtoCS.CLEAN_UP) {
-                const isActive = TabManager.tabs[tabId]?.[0]?.url?.startsWith('https://darkreader.org/');
+                const isActive = TabManager.tabs[tabId]?.[0]?.url?.startsWith(`${HOMEPAGE_URL}/`);
                 IconManager.setIcon({tabId, isActive});
             }
         }

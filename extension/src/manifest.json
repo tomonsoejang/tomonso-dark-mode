@@ -1,12 +1,12 @@
 {
     "manifest_version": 2,
-    "name": "Dark Reader",
-    "version": "4.9.137",
-    "author": "Alexander Shutau",
+    "name": "Tomonso Dark Mode",
+    "version": "1.0.0",
+    "author": "Tomonso",
     "description": "__MSG_extension_description__",
     "default_locale": "en",
     "browser_action": {
-        "default_title": "Dark Reader",
+        "default_title": "Tomonso Dark Mode",
         "default_icon": {
             "38": "icons/dr_active_38.png",
             "19": "icons/dr_active_19.png"
@@ -16,7 +16,8 @@
     "icons": {
         "16": "icons/dr_16.png",
         "48": "icons/dr_48.png",
-        "128": "icons/dr_128.png"
+        "128": "icons/dr_128.png",
+        "512": "icons/dr_512.png"
     },
     "background": {
         "persistent": true,

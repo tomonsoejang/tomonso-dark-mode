@@ -1,7 +1,8 @@
 {
-  "name": "darkreader",
-  "version": "4.9.137",
-  "description": "Dark mode for every website",
+  "name": "tomonso-dark-mode-extension",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Dark mode for every website in Safari",
   "scripts": {
     "api": "node --max-old-space-size=3072 tasks/cli.js build --api",
     "build": "node --max-old-space-size=3072 tasks/cli.js build --release",
@@ -44,15 +45,8 @@
   "main": "darkreader.js",
   "module": "darkreader.mjs",
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/darkreader/darkreader.git"
-  },
-  "author": "Alexander Shutau <darkreaderapp@gmail.com> (https://darkreader.org/)",
+  "author": "Tomonso",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/darkreader/darkreader/issues"
-  },
   "keywords": [
     "dark-theme",
     "dark-mode",
@@ -62,11 +56,6 @@
     "accessibility",
     "eye-care"
   ],
-  "homepage": "https://darkreader.org/",
-  "funding": {
-    "type": "opencollective",
-    "url": "https://opencollective.com/darkreader/donate"
-  },
   "allowScripts": {
     "@parcel/watcher": true,
     "fsevents": true,

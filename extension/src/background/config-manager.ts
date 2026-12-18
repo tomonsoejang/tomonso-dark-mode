@@ -3,9 +3,7 @@ import {indexSitesFixesConfig} from '../generators/utils/parse';
 import type {SiteFixesIndex} from '../generators/utils/parse';
 import type {ParsedColorSchemeConfig} from '../utils/colorscheme-parser';
 import {parseColorSchemeConfig} from '../utils/colorscheme-parser';
-import {CONFIG_URL_BASE} from '../utils/links';
 import {parseArray} from '../utils/text';
-import {getDuration} from '../utils/time';
 import {indexURLTemplateList, isURLInIndexedList} from '../utils/url';
 import type {URLTemplateIndex} from '../utils/url';
 import UserStorage from './user-storage';
@@ -14,32 +12,24 @@ import {readText} from './utils/network';
 
 const CONFIG_URLs = {
     darkSites: {
-        remote: `${CONFIG_URL_BASE}/dark-sites.config`,
         local: '../config/dark-sites.config',
     },
     dynamicThemeFixes: {
-        remote: `${CONFIG_URL_BASE}/dynamic-theme-fixes.config`,
         local: '../config/dynamic-theme-fixes.config',
     },
     inversionFixes: {
-        remote: `${CONFIG_URL_BASE}/inversion-fixes.config`,
         local: '../config/inversion-fixes.config',
     },
     staticThemes: {
-        remote: `${CONFIG_URL_BASE}/static-themes.config`,
         local: '../config/static-themes.config',
     },
     colorSchemes: {
-        remote: `${CONFIG_URL_BASE}/color-schemes.drconf`,
         local: '../config/color-schemes.drconf',
     },
     detectorHints: {
-        remote: `${CONFIG_URL_BASE}/detector-hints.config`,
         local: '../config/detector-hints.config',
     },
 };
-
-const REMOTE_TIMEOUT_MS = getDuration({seconds: 10});
 
 interface LocalConfig {
     local: boolean;
@@ -49,7 +39,6 @@ interface Config extends LocalConfig {
     name?: string;
     local: boolean;
     localURL: string;
-    remoteURL?: string;
 }
 
 export default class ConfigManager {
@@ -81,28 +70,8 @@ export default class ConfigManager {
         staticThemes: null as string | null,
     };
 
-    private static async loadConfig({
-        name,
-        local,
-        localURL,
-        remoteURL,
-    }: Config) {
-        let $config: string;
-        const loadLocal = async () => await readText({url: localURL});
-        if (local) {
-            $config = await loadLocal();
-        } else {
-            try {
-                $config = await readText({
-                    url: `${remoteURL}?nocache=${Date.now()}`,
-                    timeout: REMOTE_TIMEOUT_MS,
-                });
-            } catch (err) {
-                console.error(`${name} remote load error`, err);
-                $config = await loadLocal();
-            }
-        }
-        return $config;
+    private static async loadConfig({localURL}: Config) {
+        return await readText({url: localURL});
     }
 
     private static async loadColorSchemes({local}: LocalConfig) {
@@ -110,7 +79,6 @@ export default class ConfigManager {
             name: 'Color Schemes',
             local,
             localURL: CONFIG_URLs.colorSchemes.local,
-            remoteURL: CONFIG_URLs.colorSchemes.remote,
         });
         ConfigManager.raw.colorSchemes = $config;
         ConfigManager.handleColorSchemes();
@@ -121,7 +89,6 @@ export default class ConfigManager {
             name: 'Dark Sites',
             local,
             localURL: CONFIG_URLs.darkSites.local,
-            remoteURL: CONFIG_URLs.darkSites.remote,
         });
         ConfigManager.raw.darkSites = sites;
         ConfigManager.handleDarkSites();
@@ -132,7 +99,6 @@ export default class ConfigManager {
             name: 'Detector Hints',
             local,
             localURL: CONFIG_URLs.detectorHints.local,
-            remoteURL: CONFIG_URLs.detectorHints.remote,
         });
         ConfigManager.raw.detectorHints = $config;
         ConfigManager.handleDetectorHints();
@@ -143,7 +109,6 @@ export default class ConfigManager {
             name: 'Dynamic Theme Fixes',
             local,
             localURL: CONFIG_URLs.dynamicThemeFixes.local,
-            remoteURL: CONFIG_URLs.dynamicThemeFixes.remote,
         });
         ConfigManager.raw.dynamicThemeFixes = fixes;
         ConfigManager.handleDynamicThemeFixes();
@@ -154,7 +119,6 @@ export default class ConfigManager {
             name: 'Inversion Fixes',
             local,
             localURL: CONFIG_URLs.inversionFixes.local,
-            remoteURL: CONFIG_URLs.inversionFixes.remote,
         });
         ConfigManager.raw.inversionFixes = fixes;
         ConfigManager.handleInversionFixes();
@@ -165,7 +129,6 @@ export default class ConfigManager {
             name: 'Static Themes',
             local,
             localURL: CONFIG_URLs.staticThemes.local,
-            remoteURL: CONFIG_URLs.staticThemes.remote,
         });
         ConfigManager.raw.staticThemes = themes;
         ConfigManager.handleStaticThemes();

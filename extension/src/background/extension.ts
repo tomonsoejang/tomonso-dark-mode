@@ -260,9 +260,6 @@ export class Extension {
                 }
             });
         }
-        if (UserStorage.settings.syncSitesFixes) {
-            await ConfigManager.load({local: false});
-        }
         Extension.updateAutoState();
         Extension.runWakeDetector();
         Extension.onAppToggle();
@@ -371,7 +368,7 @@ export class Extension {
             Extension.registeredContextMenus = false;
             chrome.contextMenus.create({
                 id: 'DarkReader-top',
-                title: 'Dark Reader',
+                title: 'Tomonso Dark Mode',
             }, () => {
                 if (chrome.runtime.lastError) {
                     // Failed to create the context menu
