@@ -20,12 +20,21 @@ readonly EXTENSION_DIR="$SOURCE_DIR/build/release/chrome-mv3"
 readonly INSTALL_DIR="$HOME/Applications"
 readonly LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
-# Builds the Manifest V3 extension, which Safari can load, and
-# names it after this app so Safari does not list it as "Dark Reader".
+# Builds the Manifest V3 extension, which Safari can load.
 build_extension() {
     (cd "$SOURCE_DIR" && npm ci --no-audit --no-fund --silent \
         && node --max-old-space-size=3072 tasks/cli.js build --release --chrome-mv3)
-    set_extension_name "$EXTENSION_DIR/manifest.json" "$APP_NAME"
+}
+
+# Stops the build when upstream branding has crept back into the extension,
+# for example after merging a new upstream release.
+check_branding() {
+    local leaks
+    if ! leaks="$(find_brand_leaks "$EXTENSION_DIR")"; then
+        echo "Upstream branding found in the built extension:" >&2
+        echo "$leaks" >&2
+        return 1
+    fi
 }
 
 # Wraps the extension in a macOS app project with Apple's converter.
@@ -81,6 +90,8 @@ main() {
 
     echo "==> Building the extension"
     build_extension
+    echo "==> Checking branding"
+    check_branding
     echo "==> Generating the Xcode project"
     generate_xcode_project
     echo "==> Building $APP_NAME.app"

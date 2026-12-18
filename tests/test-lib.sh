@@ -24,7 +24,7 @@ assert_equals() {
 
 # Runs a command and prints only its exit status.
 exit_status_of() {
-    "$@" 2>/dev/null
+    "$@" >/dev/null 2>&1
     echo $?
 }
 
@@ -115,40 +115,46 @@ assert_equals "test_set_app_bundle_identifier_with_missing_file_fails" \
     "$FAILURE" "$(exit_status_of set_app_bundle_identifier "/nonexistent/project.pbxproj" "$VALID_BUNDLE_ID")"
 rm -f "$project_file"
 
-# --- set_extension_name ---
-readonly DISPLAY_NAME="Tomonso Dark Mode"
-readonly ORIGINAL_MANIFEST='{"name": "Dark Reader", "version": "4.9.137", "action": {"default_title": "Dark Reader"}}'
-
-# Prints one field of a JSON file, given as a JavaScript property path.
-read_json_field() {
-    node -e 'const m = require(process.argv[1]); console.log(eval("m." + process.argv[2]))' "$1" "$2"
+# --- find_brand_leaks ---
+# Builds a fake extension directory with one file and prints its path.
+make_extension_dir() {
+    local relative_path="$1" content="$2" extension_dir
+    extension_dir="$(mktemp -d)"
+    mkdir -p "$extension_dir/$(dirname "$relative_path")"
+    printf '%s\n' "$content" >"$extension_dir/$relative_path"
+    echo "$extension_dir"
 }
 
-manifest_file="$(mktemp).json"
-echo "$ORIGINAL_MANIFEST" >"$manifest_file"
-set_extension_name "$manifest_file" "$DISPLAY_NAME"
-assert_equals "test_set_extension_name_sets_name" \
-    "$DISPLAY_NAME" "$(read_json_field "$manifest_file" name)"
+clean_dir="$(make_extension_dir "ui/popup/index.html" "<title>Tomonso Dark Mode settings</title>")"
+assert_equals "test_find_brand_leaks_with_clean_build_succeeds" \
+    "$SUCCESS" "$(exit_status_of find_brand_leaks "$clean_dir")"
 
-assert_equals "test_set_extension_name_sets_toolbar_title" \
-    "$DISPLAY_NAME" "$(read_json_field "$manifest_file" action.default_title)"
+brand_dir="$(make_extension_dir "ui/popup/index.html" "<title>Dark Reader settings</title>")"
+assert_equals "test_find_brand_leaks_with_brand_name_fails" \
+    "$FAILURE" "$(exit_status_of find_brand_leaks "$brand_dir")"
 
-assert_equals "test_set_extension_name_keeps_version" \
-    "4.9.137" "$(read_json_field "$manifest_file" version)"
+assert_equals "test_find_brand_leaks_lists_the_leaking_file" \
+    "$brand_dir/ui/popup/index.html" "$(find_brand_leaks "$brand_dir")"
 
-manifest_without_action="$(mktemp).json"
-echo '{"name": "Dark Reader"}' >"$manifest_without_action"
-assert_equals "test_set_extension_name_without_action_succeeds" \
-    "$SUCCESS" "$(exit_status_of set_extension_name "$manifest_without_action" "$DISPLAY_NAME")"
+lowercase_dir="$(make_extension_dir "background/index.js" "console.log('dark reader ready')")"
+assert_equals "test_find_brand_leaks_ignores_letter_case" \
+    "$FAILURE" "$(exit_status_of find_brand_leaks "$lowercase_dir")"
 
-invalid_manifest="$(mktemp).json"
-echo 'not json' >"$invalid_manifest"
-assert_equals "test_set_extension_name_with_invalid_json_fails" \
-    "$FAILURE" "$(exit_status_of set_extension_name "$invalid_manifest" "$DISPLAY_NAME")"
+domain_dir="$(make_extension_dir "background/index.js" "const url = 'https://darkreader.org/help';")"
+assert_equals "test_find_brand_leaks_with_upstream_domain_fails" \
+    "$FAILURE" "$(exit_status_of find_brand_leaks "$domain_dir")"
 
-assert_equals "test_set_extension_name_with_missing_file_fails" \
-    "$FAILURE" "$(exit_status_of set_extension_name "/nonexistent/manifest.json" "$DISPLAY_NAME")"
-rm -f "$manifest_file" "$manifest_without_action" "$invalid_manifest"
+identifier_dir="$(make_extension_dir "inject/index.js" "var x = '--darkreader-neutral-background';")"
+assert_equals "test_find_brand_leaks_with_internal_css_variable_succeeds" \
+    "$SUCCESS" "$(exit_status_of find_brand_leaks "$identifier_dir")"
+
+licence_dir="$(make_extension_dir "ui/assets/licenses.txt" "Copyright (c) 2026 Dark Reader Ltd.")"
+assert_equals "test_find_brand_leaks_allows_licence_notice" \
+    "$SUCCESS" "$(exit_status_of find_brand_leaks "$licence_dir")"
+
+assert_equals "test_find_brand_leaks_with_missing_directory_returns_2" \
+    "2" "$(exit_status_of find_brand_leaks "/nonexistent/extension")"
+rm -rf "$clean_dir" "$brand_dir" "$lowercase_dir" "$domain_dir" "$identifier_dir" "$licence_dir"
 
 # --- require_command ---
 assert_equals "test_require_command_with_installed_command_succeeds" \

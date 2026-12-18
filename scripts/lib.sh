@@ -78,25 +78,33 @@ set_app_bundle_identifier() {
         "$project_file"
 }
 
-# Sets the extension's display name (Safari's Extensions list) and its
-# toolbar button title in a built manifest.json.
-# @param $1 path to manifest.json
-# @param $2 display name
-# @returns 0 on success, 1 when the file is missing or not valid JSON
-set_extension_name() {
-    local manifest_path="$1" display_name="$2"
-    if [[ ! -f "$manifest_path" ]]; then
-        echo "Manifest not found: $manifest_path" >&2
+# Upstream brand text and addresses that must not appear in a built extension.
+readonly UPSTREAM_BRAND_PATTERN='dark reader|darkreader\.(org|ltd)|github\.com/darkreader|twitter\.com/darkreaderapp'
+# Files allowed to name the upstream project: the required licence notice,
+# and the list of websites that are already dark (data, not branding).
+readonly BRAND_CHECK_ALLOWED_FILE_NAMES=('licenses.txt' 'dark-sites.config')
+
+# Lists files in a built extension that still show upstream branding.
+# @param $1 path to the built extension directory
+# @returns 0 when none are found, 1 when any are (paths on stdout),
+#          2 when the directory is missing
+find_brand_leaks() {
+    local extension_dir="$1"
+    if [[ ! -d "$extension_dir" ]]; then
+        echo "Extension build not found: $extension_dir" >&2
+        return 2
+    fi
+    local exclude_args=()
+    local allowed_name
+    for allowed_name in "${BRAND_CHECK_ALLOWED_FILE_NAMES[@]}"; do
+        exclude_args+=(--exclude "$allowed_name")
+    done
+    local leaks
+    leaks="$(grep -rIl -i -E "${exclude_args[@]}" "$UPSTREAM_BRAND_PATTERN" "$extension_dir" || true)"
+    if [[ -n "$leaks" ]]; then
+        echo "$leaks"
         return 1
     fi
-    node -e '
-        const fs = require("fs");
-        const [manifestPath, displayName] = process.argv.slice(1);
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-        manifest.name = displayName;
-        if (manifest.action) manifest.action.default_title = displayName;
-        fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4) + "\n");
-    ' "$manifest_path" "$display_name"
 }
 
 # Fails when a command is not installed.

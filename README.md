@@ -1,21 +1,21 @@
-# Tomonso Dark Mode: Dark Reader for Safari, built from source
+# Tomonso Dark Mode
 
-A script that builds the open-source [Dark Reader](https://github.com/darkreader/darkreader)
-extension as a Safari extension for your own Mac, signed with your own Apple developer certificate.
+A Safari extension for macOS that gives every website a dark theme.
 
-> **Unofficial.** Not affiliated with or endorsed by Dark Reader Ltd. If you want the official,
-> supported Safari version (and to support its developers), buy
-> [Dark Reader for Safari](https://apps.apple.com/app/id1438243180) on the App Store.
+## Repository layout
 
-This repo holds no Dark Reader code and no built app. `scripts/build.sh` fetches a pinned
-Dark Reader release, builds it, and wraps it with Apple's `safari-web-extension-converter`.
+| Path | What it is |
+|---|---|
+| `extension/` | The web extension source (TypeScript). Built with its own `npm` scripts. |
+| `scripts/build.sh` | Builds the extension, wraps it in a macOS app with Apple's `safari-web-extension-converter`, and signs it. |
+| `scripts/generate-icons.swift` | Draws the app and toolbar icons. |
+| `tests/test-lib.sh` | Tests for the build helpers. |
 
 ## Requirements
 
-- macOS with Xcode installed (free from the App Store)
+- macOS with Xcode
 - Node.js and npm
-- An "Apple Development" signing certificate in your keychain. A free Apple ID works: sign in
-  under Xcode → Settings → Accounts and create the certificate there once.
+- An "Apple Development" signing certificate in your keychain (Xcode → Settings → Accounts)
 
 ## Build
 
@@ -24,31 +24,27 @@ cp config/local.env.example config/local.env   # then fill in your team ID and a
 scripts/build.sh --install
 ```
 
-`config/local.env` is git-ignored. Your team ID is passed to `xcodebuild` on the command line,
-so it is never written into a tracked file.
+`config/local.env` is git-ignored; the team ID is passed to `xcodebuild` on the command line and
+is never written into a tracked file. The build stops if upstream branding shows up in the
+built extension (see `find_brand_leaks` in `scripts/lib.sh`).
 
-`--install` copies **Tomonso Dark Mode.app** to `~/Applications` and opens it. Then:
-
-1. Safari → Settings → Extensions → tick **Tomonso Dark Mode**.
-2. Click the Tomonso Dark Mode toolbar button and allow it on all websites.
-
-If the extension doesn't appear, enable Safari → Settings → Advanced → "Show features for web
-developers", then Develop → "Allow Unsigned Extensions" (this resets each time Safari quits).
-
-To build a different Dark Reader release: `DARK_READER_VERSION=v4.9.137 scripts/build.sh`.
+`--install` copies **Tomonso Dark Mode.app** to `~/Applications` and opens it. Then in Safari:
+Settings → Extensions → tick **Tomonso Dark Mode**, and allow it on all websites.
 
 ## Tests
 
 ```sh
-tests/test-lib.sh
+tests/test-lib.sh                       # build helpers
+(cd extension && npm test && npm run lint)  # extension
 ```
 
-## Limits
+## Updating the extension engine
 
-- Mac only; no iPhone or iPad build.
-- No auto-update: rerun the build with a newer `DARK_READER_VERSION`.
-- Works only on Macs that trust your signing certificate, so don't share the built app.
+`extension/` was added with a subtree merge from the `upstream-darkreader` branch, which holds the
+unmodified upstream source. To take a newer upstream release, commit its source as a new commit on
+`upstream-darkreader`, then run `git merge -X subtree=extension upstream-darkreader`.
 
 ## Licence
 
-Build scripts: MIT (see `LICENSE`). Dark Reader: MIT, © Dark Reader Ltd (see `NOTICE`).
+See `LICENSE` and `NOTICE`. `extension/` includes third-party code under the MIT licence
+(`extension/LICENSE`); its notice ships inside the app as `ui/assets/licenses.txt`.
