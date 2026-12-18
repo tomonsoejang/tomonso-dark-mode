@@ -20,6 +20,7 @@ readonly XCODE_DIR="$BUILD_DIR/xcode"
 readonly DERIVED_DATA_DIR="$BUILD_DIR/DerivedData"
 readonly EXTENSION_DIR="$SOURCE_DIR/build/release/chrome-mv3"
 readonly INSTALL_DIR="$HOME/Applications"
+readonly LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 # Clones Dark Reader at the pinned version, or moves an existing clone to it.
 fetch_dark_reader() {
@@ -72,6 +73,9 @@ install_app() {
     mkdir -p "$INSTALL_DIR"
     rm -rf "${INSTALL_DIR:?}/$APP_NAME.app"
     cp -R "$built_app" "$INSTALL_DIR/"
+    # Xcode registers the build output with macOS too, which makes Safari
+    # list the extension twice. Keep only the installed copy registered.
+    "$LSREGISTER" -u "$built_app"
     open "$INSTALL_DIR/$APP_NAME.app"
     echo "Installed to $INSTALL_DIR/$APP_NAME.app"
 }
