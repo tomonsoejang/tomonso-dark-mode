@@ -30,7 +30,7 @@ validate_bundle_id() {
         return 1
     fi
     if [[ ! "$bundle_id" =~ $BUNDLE_ID_PATTERN ]]; then
-        echo "BUNDLE_ID '$bundle_id' is not a reverse-DNS identifier such as com.example.nightreader." >&2
+        echo "BUNDLE_ID '$bundle_id' is not a reverse-DNS identifier such as com.example.darkmode." >&2
         return 1
     fi
 }
@@ -76,6 +76,27 @@ set_app_bundle_identifier() {
     sed -i '' -E \
         "/\.Extension\"?;/! s/(PRODUCT_BUNDLE_IDENTIFIER = )[^;]*;/\1${bundle_id};/" \
         "$project_file"
+}
+
+# Sets the extension's display name (Safari's Extensions list) and its
+# toolbar button title in a built manifest.json.
+# @param $1 path to manifest.json
+# @param $2 display name
+# @returns 0 on success, 1 when the file is missing or not valid JSON
+set_extension_name() {
+    local manifest_path="$1" display_name="$2"
+    if [[ ! -f "$manifest_path" ]]; then
+        echo "Manifest not found: $manifest_path" >&2
+        return 1
+    fi
+    node -e '
+        const fs = require("fs");
+        const [manifestPath, displayName] = process.argv.slice(1);
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+        manifest.name = displayName;
+        if (manifest.action) manifest.action.default_title = displayName;
+        fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 4) + "\n");
+    ' "$manifest_path" "$display_name"
 }
 
 # Fails when a command is not installed.

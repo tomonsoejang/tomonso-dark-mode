@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Night Reader: an unofficial Safari build of the open-source
+# Builds Tomonso Dark Mode: an unofficial Safari build of the open-source
 # Dark Reader extension, signed with your own Apple developer team.
 #
 # Usage: scripts/build.sh [--install]
@@ -13,7 +13,7 @@ source "$REPO_ROOT/scripts/lib.sh"
 
 readonly DARK_READER_REPO="https://github.com/darkreader/darkreader.git"
 readonly DARK_READER_VERSION="${DARK_READER_VERSION:-v4.9.137}"
-readonly APP_NAME="Night Reader"
+readonly APP_NAME="Tomonso Dark Mode"
 readonly SOURCE_DIR="$REPO_ROOT/source"
 readonly BUILD_DIR="$REPO_ROOT/build"
 readonly XCODE_DIR="$BUILD_DIR/xcode"
@@ -32,10 +32,12 @@ fetch_dark_reader() {
     fi
 }
 
-# Builds Dark Reader's Manifest V3 extension, which Safari can load.
+# Builds Dark Reader's Manifest V3 extension, which Safari can load, and
+# names it after this app so Safari does not list it as "Dark Reader".
 build_extension() {
     (cd "$SOURCE_DIR" && npm ci --no-audit --no-fund --silent \
         && node --max-old-space-size=3072 tasks/cli.js build --release --chrome-mv3)
+    set_extension_name "$EXTENSION_DIR/manifest.json" "$APP_NAME"
 }
 
 # Wraps the extension in a macOS app project with Apple's converter.

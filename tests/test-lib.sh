@@ -37,7 +37,7 @@ make_config_file() {
 }
 
 readonly VALID_TEAM_ID="ABCDE12345"
-readonly VALID_BUNDLE_ID="com.example.nightreader"
+readonly VALID_BUNDLE_ID="com.example.darkmode"
 readonly SUCCESS="0"
 readonly FAILURE="1"
 
@@ -59,9 +59,9 @@ assert_equals "test_validate_bundle_id_with_reverse_dns_succeeds" \
 assert_equals "test_validate_bundle_id_with_empty_value_fails" \
     "$FAILURE" "$(exit_status_of validate_bundle_id "")"
 assert_equals "test_validate_bundle_id_without_dot_fails" \
-    "$FAILURE" "$(exit_status_of validate_bundle_id "nightreader")"
+    "$FAILURE" "$(exit_status_of validate_bundle_id "darkmode")"
 assert_equals "test_validate_bundle_id_with_space_fails" \
-    "$FAILURE" "$(exit_status_of validate_bundle_id "com.example.night reader")"
+    "$FAILURE" "$(exit_status_of validate_bundle_id "com.example.dark mode")"
 
 # --- read_config_value ---
 config_with_comment="$(make_config_file "# comment" "BUNDLE_ID=$VALID_BUNDLE_ID # trailing note")"
@@ -100,7 +100,7 @@ assert_equals "test_load_local_config_with_command_substitution_fails_without_ru
     "$FAILURE" "$(exit_status_of load_local_config "$config_with_command")"
 
 # --- set_app_bundle_identifier ---
-readonly GENERATED_APP_ID_LINE='PRODUCT_BUNDLE_IDENTIFIER = "com.example.Night-Reader";'
+readonly GENERATED_APP_ID_LINE='PRODUCT_BUNDLE_IDENTIFIER = "com.example.Tomonso-Dark-Mode";'
 readonly EXTENSION_ID_LINE="PRODUCT_BUNDLE_IDENTIFIER = $VALID_BUNDLE_ID.Extension;"
 
 project_file="$(make_config_file "$GENERATED_APP_ID_LINE" "$EXTENSION_ID_LINE")"
@@ -114,6 +114,41 @@ assert_equals "test_set_app_bundle_identifier_keeps_extension_id" \
 assert_equals "test_set_app_bundle_identifier_with_missing_file_fails" \
     "$FAILURE" "$(exit_status_of set_app_bundle_identifier "/nonexistent/project.pbxproj" "$VALID_BUNDLE_ID")"
 rm -f "$project_file"
+
+# --- set_extension_name ---
+readonly DISPLAY_NAME="Tomonso Dark Mode"
+readonly ORIGINAL_MANIFEST='{"name": "Dark Reader", "version": "4.9.137", "action": {"default_title": "Dark Reader"}}'
+
+# Prints one field of a JSON file, given as a JavaScript property path.
+read_json_field() {
+    node -e 'const m = require(process.argv[1]); console.log(eval("m." + process.argv[2]))' "$1" "$2"
+}
+
+manifest_file="$(mktemp).json"
+echo "$ORIGINAL_MANIFEST" >"$manifest_file"
+set_extension_name "$manifest_file" "$DISPLAY_NAME"
+assert_equals "test_set_extension_name_sets_name" \
+    "$DISPLAY_NAME" "$(read_json_field "$manifest_file" name)"
+
+assert_equals "test_set_extension_name_sets_toolbar_title" \
+    "$DISPLAY_NAME" "$(read_json_field "$manifest_file" action.default_title)"
+
+assert_equals "test_set_extension_name_keeps_version" \
+    "4.9.137" "$(read_json_field "$manifest_file" version)"
+
+manifest_without_action="$(mktemp).json"
+echo '{"name": "Dark Reader"}' >"$manifest_without_action"
+assert_equals "test_set_extension_name_without_action_succeeds" \
+    "$SUCCESS" "$(exit_status_of set_extension_name "$manifest_without_action" "$DISPLAY_NAME")"
+
+invalid_manifest="$(mktemp).json"
+echo 'not json' >"$invalid_manifest"
+assert_equals "test_set_extension_name_with_invalid_json_fails" \
+    "$FAILURE" "$(exit_status_of set_extension_name "$invalid_manifest" "$DISPLAY_NAME")"
+
+assert_equals "test_set_extension_name_with_missing_file_fails" \
+    "$FAILURE" "$(exit_status_of set_extension_name "/nonexistent/manifest.json" "$DISPLAY_NAME")"
+rm -f "$manifest_file" "$manifest_without_action" "$invalid_manifest"
 
 # --- require_command ---
 assert_equals "test_require_command_with_installed_command_succeeds" \

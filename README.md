@@ -1,4 +1,4 @@
-# Night Reader: Dark Reader for Safari, built from source
+# Tomonso Dark Mode: Dark Reader for Safari, built from source
 
 A script that builds the open-source [Dark Reader](https://github.com/darkreader/darkreader)
 extension as a Safari extension for your own Mac, signed with your own Apple developer certificate.
@@ -27,10 +27,10 @@ scripts/build.sh --install
 `config/local.env` is git-ignored. Your team ID is passed to `xcodebuild` on the command line,
 so it is never written into a tracked file.
 
-`--install` copies **Night Reader.app** to `~/Applications` and opens it. Then:
+`--install` copies **Tomonso Dark Mode.app** to `~/Applications` and opens it. Then:
 
-1. Safari → Settings → Extensions → tick **Night Reader**.
-2. Click the Night Reader toolbar button and allow it on all websites.
+1. Safari → Settings → Extensions → tick **Tomonso Dark Mode**.
+2. Click the Tomonso Dark Mode toolbar button and allow it on all websites.
 
 If the extension doesn't appear, enable Safari → Settings → Advanced → "Show features for web
 developers", then Develop → "Allow Unsigned Extensions" (this resets each time Safari quits).
