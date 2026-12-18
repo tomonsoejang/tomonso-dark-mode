@@ -1,0 +1,7 @@
+# Dark Reader source, fetched by scripts/build.sh
+/source/
+# Generated Xcode project and build output
+/build/
+# Your Apple team ID and bundle ID: never commit
+/config/local.env
+.DS_Store
