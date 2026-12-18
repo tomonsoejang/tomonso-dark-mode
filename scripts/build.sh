@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds Tomonso Dark Mode: an unofficial Safari build of the open-source
-# Dark Reader extension, signed with your own Apple developer team.
+# Builds Tomonso Dark Mode for Safari from the extension source in
+# extension/, signed with your own Apple developer team.
 #
 # Usage: scripts/build.sh [--install]
 #   --install  copy the app to ~/Applications and open it once so Safari
@@ -11,10 +11,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=lib.sh
 source "$REPO_ROOT/scripts/lib.sh"
 
-readonly DARK_READER_REPO="https://github.com/darkreader/darkreader.git"
-readonly DARK_READER_VERSION="${DARK_READER_VERSION:-v4.9.137}"
 readonly APP_NAME="Tomonso Dark Mode"
-readonly SOURCE_DIR="$REPO_ROOT/source"
+readonly SOURCE_DIR="$REPO_ROOT/extension"
 readonly BUILD_DIR="$REPO_ROOT/build"
 readonly XCODE_DIR="$BUILD_DIR/xcode"
 readonly DERIVED_DATA_DIR="$BUILD_DIR/DerivedData"
@@ -22,17 +20,7 @@ readonly EXTENSION_DIR="$SOURCE_DIR/build/release/chrome-mv3"
 readonly INSTALL_DIR="$HOME/Applications"
 readonly LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
-# Clones Dark Reader at the pinned version, or moves an existing clone to it.
-fetch_dark_reader() {
-    if [[ -d "$SOURCE_DIR/.git" ]]; then
-        git -C "$SOURCE_DIR" fetch --quiet --depth 1 origin tag "$DARK_READER_VERSION"
-        git -C "$SOURCE_DIR" checkout --quiet "$DARK_READER_VERSION"
-    else
-        git clone --quiet --depth 1 --branch "$DARK_READER_VERSION" "$DARK_READER_REPO" "$SOURCE_DIR"
-    fi
-}
-
-# Builds Dark Reader's Manifest V3 extension, which Safari can load, and
+# Builds the Manifest V3 extension, which Safari can load, and
 # names it after this app so Safari does not list it as "Dark Reader".
 build_extension() {
     (cd "$SOURCE_DIR" && npm ci --no-audit --no-fund --silent \
@@ -86,13 +74,11 @@ main() {
     local should_install=false
     [[ "${1:-}" == "--install" ]] && should_install=true
 
-    for command_name in git node npm xcrun xcodebuild; do
+    for command_name in node npm xcrun xcodebuild; do
         require_command "$command_name"
     done
     load_local_config "$REPO_ROOT/config/local.env"
 
-    echo "==> Fetching Dark Reader $DARK_READER_VERSION"
-    fetch_dark_reader
     echo "==> Building the extension"
     build_extension
     echo "==> Generating the Xcode project"
