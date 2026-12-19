@@ -55,9 +55,9 @@ must match `name` in `site/wrangler.jsonc` (`tomonso-dark-mode-site`).
 
 ## Updating the extension engine
 
-`extension/` was added with a subtree merge from the `upstream-darkreader` branch, which holds the
+`extension/` was added with a subtree merge from the `upstream` branch, which holds the
 unmodified upstream source. To take a newer upstream release, commit its source as a new commit on
-`upstream-darkreader`, then run `git merge -X subtree=extension upstream-darkreader`.
+`upstream`, then run `git merge -X subtree=extension upstream`.
 
 ## Licence
 
